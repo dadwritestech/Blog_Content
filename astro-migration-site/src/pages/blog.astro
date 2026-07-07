@@ -1,61 +1,67 @@
 ---
-import MainLayout from '../layouts/MainLayout.astro';
 import { getCollection } from 'astro:content';
+import MainLayout from '../layouts/MainLayout.astro';
+import Window from '../components/os/Window.astro';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const tagCounts = new Map<string, number>();
+for (const p of posts) for (const t of p.data.tags || []) tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+const topTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([t]) => t);
 ---
 
-<MainLayout title="Blog | DadWritesTech" description="Read my latest thoughts on technical writing, engineering, and more.">
-  <section class="py-10">
-    <div class="mb-12">
-      <h1 class="text-4xl font-bold mb-4">Blog</h1>
-      <p class="text-lg text-slate-600 dark:text-slate-400">
-        Deep dives into technical documentation, engineering processes, and the art of writing.
-      </p>
+<MainLayout title="Blog | DadWritesTech" description="All posts — technical writing, AI experiments, parenting tech, and gaming.">
+  <Window title={`▤ BLOG.d — ${posts.length} files`} chrome="bg-tool text-ink" closable={false} class="mx-auto max-w-4xl">
+    <div class="-m-4">
+      <div class="flex flex-wrap gap-1 border-b-[3px] border-ink bg-slate-100 px-3 py-2 font-mono text-[10px] font-bold uppercase dark:bg-night" role="group" aria-label="Filter posts by tag">
+        <button type="button" data-tag-filter="" aria-pressed="true" class="bg-ink px-2 py-0.5 text-white">ALL</button>
+        {topTags.map((t) => (
+          <button type="button" data-tag-filter={t} aria-pressed="false" class="px-2 py-0.5 hover:bg-ink hover:text-white">{t}</button>
+        ))}
+      </div>
+      <ul class="font-mono text-xs">
+        {posts.map((p) => (
+          <li data-post-row data-tags={(p.data.tags || []).join(',')} class="border-b-2 border-slate-200 last:border-b-0 dark:border-slate-700">
+            <a href={`/blog/${p.slug}`} class="block px-3 py-2.5 hover:bg-desk hover:text-ink">
+              <span class="flex items-baseline justify-between gap-3">
+                <span class="font-bold">📄 {p.slug}.md</span>
+                <time class="shrink-0 text-slate-500 dark:text-slate-400" datetime={p.data.pubDate.toISOString()}>
+                  {p.data.pubDate.toISOString().slice(0, 10)}
+                </time>
+              </span>
+              <span class="mt-0.5 block font-sans text-sm font-bold">{p.data.title}</span>
+              <span class="mt-0.5 block font-sans text-xs text-slate-600 dark:text-slate-400">{p.data.description}</span>
+              {(p.data.tags || []).length > 0 && (
+                <span class="mt-1 block text-[10px] uppercase text-slate-500 dark:text-slate-400">
+                  {(p.data.tags || []).map((t) => `#${t}`).join(' ')}
+                </span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
+  </Window>
 
-    <div class="space-y-12">
-      {
-        (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).map((post) => (
-          <article class="group relative grid grid-cols-1 md:grid-cols-[200px_1fr] gap-8 items-start">
-            <div class="flex flex-col gap-2">
-              <time class="text-sm font-medium text-blue-600 dark:text-blue-400" datetime={post.data.pubDate.toISOString()}>
-                {post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-              </time>
-              <div class="flex flex-wrap gap-2">
-                {post.data.tags.map(tag => (
-                  <span class="text-[10px] uppercase tracking-wider font-bold px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div class="flex flex-col gap-2">
-              <h2 class="text-2xl font-bold group-hover:text-blue-600 transition-colors">
-                <a href={`/blog/${post.slug}`}>
-                  {post.data.title}
-                </a>
-              </h2>
-              <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
-                {post.data.description}
-              </p>
-              <a href={`/blog/${post.slug}`} class="text-sm font-semibold text-blue-600 hover:underline inline-flex items-center gap-1">
-                Read Article
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-              </a>
-            </div>
-          </article>
-        ))
-      }
-
-      {
-        (await getCollection('blog')).length === 0 && (
-          <div class="text-center py-20 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
-            <p class="text-slate-500 italic">No blog posts found. Start migrating your MDX files!</p>
-          </div>
-        )
-      }
-    </div>
-  </section>
+  <script>
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-tag-filter]');
+    const rows = document.querySelectorAll<HTMLLIElement>('[data-post-row]');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.getAttribute('data-tag-filter');
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('bg-ink', active);
+          b.classList.toggle('text-white', active);
+        });
+        rows.forEach((row) => {
+          const tags = (row.getAttribute('data-tags') || '').split(',');
+          row.hidden = tag !== '' && tag !== null && !tags.includes(tag);
+        });
+      });
+    });
+  </script>
 </MainLayout>
