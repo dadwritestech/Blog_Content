@@ -1,32 +1,39 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import Window from '../../components/os/Window.astro';
+import Sticker from '../../components/os/Sticker.astro';
 ---
 
 <MainLayout title="Gaming | DadWritesTech" description="Check out my gaming adventures, YouTube playlists, and strategy content.">
-  <div class="prose prose-slate dark:prose-invert max-w-none">
-    <p>
-      Get ready to dive into my gaming universe! I'll be sharing links to all the epic playlists of my current gaming adventures on YouTube. And guess what? You'll get to join me on a brand-new quest every three days, as I drop fresh videos to keep the excitement alive. Stay tuned and let's game on!
-    </p>
+  <div class="mx-auto max-w-3xl">
+    <div class="mb-6"><Sticker color="bg-play text-ink" rotate="rotate-1">respawn timer: 3 days</Sticker></div>
+    <Window title="▸ GAMING.SAV — loaded" chrome="bg-play text-ink" closable={false}>
+      <div class="prose prose-slate max-w-none dark:prose-invert">
+        <p>
+          Get ready to dive into my gaming universe! I'll be sharing links to all the epic playlists of my current gaming adventures on YouTube. And guess what? You'll get to join me on a brand-new quest every three days, as I drop fresh videos to keep the excitement alive. Stay tuned and let's game on!
+        </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Game</th>
-          <th>YT Link</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Overwatch 2</td>
-          <td><a href="https://www.youtube.com/watch?v=bmtieoLTxbs&list=PL6koRbecbVQEaYqXq8NKDK_9JtoIJHLbA" target="_blank" rel="noopener">Let's Play (New account)</a></td>
-        </tr>
-        <tr>
-          <td>Cities Skylines 2</td>
-          <td>Planned</td>
-        </tr>
-      </tbody>
-    </table>
+        <table>
+          <thead>
+            <tr>
+              <th>Game</th>
+              <th>YT Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Overwatch 2</td>
+              <td><a href="https://www.youtube.com/watch?v=bmtieoLTxbs&list=PL6koRbecbVQEaYqXq8NKDK_9JtoIJHLbA" target="_blank" rel="noopener">Let's Play (New account)</a></td>
+            </tr>
+            <tr>
+              <td>Cities Skylines 2</td>
+              <td>Planned</td>
+            </tr>
+          </tbody>
+        </table>
 
-    <p>~DadPlays</p>
+        <p>~DadPlays</p>
+      </div>
+    </Window>
   </div>
 </MainLayout>

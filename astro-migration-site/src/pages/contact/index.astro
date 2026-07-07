@@ -1,11 +1,18 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import Window from '../../components/os/Window.astro';
+import Sticker from '../../components/os/Sticker.astro';
 ---
 
 <MainLayout title="Contact | DadWritesTech" description="Get in touch with DadWritesTech via email.">
-  <div class="prose prose-slate dark:prose-invert max-w-none">
-    <p>
-      You can always contact me by <a href="mailto:Contact@dad-writes-tech.com?subject=Hi">email</a>.
-    </p>
+  <div class="mx-auto max-w-3xl">
+    <div class="mb-6"><Sticker color="bg-alert text-white" rotate="-rotate-1">response time: 1 naptime</Sticker></div>
+    <Window title="✉ CONTACT.EML — compose" closable={false}>
+      <div class="prose prose-slate max-w-none dark:prose-invert">
+        <p>
+          You can always contact me by <a href="mailto:Contact@dad-writes-tech.com?subject=Hi">email</a>.
+        </p>
+      </div>
+    </Window>
   </div>
 </MainLayout>
