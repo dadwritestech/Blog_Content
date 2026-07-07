@@ -22,7 +22,7 @@ const {
   aria-label={title}
   data-window
   id={id}
-  class={`border-[3px] border-ink bg-white text-ink dark:bg-[#242424] dark:text-slate-100 ${shadow} ${rotate} ${extra}`}
+  class={`border-[3px] border-ink bg-white text-ink dark:bg-night-panel dark:text-slate-100 ${shadow} ${rotate} ${extra}`}
 >
   <header
     data-window-titlebar
@@ -32,7 +32,7 @@ const {
     <span class="flex items-center gap-2">
       <span aria-hidden="true">▁ ▢</span>
       {closable && (
-        <button type="button" data-window-close aria-label={`Close ${title}`} class="font-bold hover:text-alert">✕</button>
+        <button type="button" data-window-close aria-label={`Close ${title}`} class="font-bold hover:text-alert focus-visible:outline focus-visible:outline-2 focus-visible:outline-alert">✕</button>
       )}
     </span>
   </header>

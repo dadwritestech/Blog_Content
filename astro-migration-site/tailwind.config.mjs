@@ -13,6 +13,8 @@ export default {
         term: '#4ADE80',
         paper: '#FFFDF5',
         note: '#FFF59D',
+        night: '#1A1A1A',
+        'night-panel': '#242424',
       },
       fontFamily: {
         display: ['"Archivo Black"', 'system-ui', 'sans-serif'],
