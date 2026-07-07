@@ -1,50 +1,92 @@
 ---
+import { getCollection } from 'astro:content';
 import MainLayout from '../layouts/MainLayout.astro';
+import Window from '../components/os/Window.astro';
+import Sticker from '../components/os/Sticker.astro';
+import Terminal from '../components/os/Terminal.astro';
+
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.slug.toLowerCase().startsWith('testpost'))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const featured = posts[0];
+const recent = posts.slice(1, 5);
+const terminalPosts = posts.slice(0, 10).map((p) => ({ slug: p.slug, title: p.data.title }));
+const featuredTag = (featured.data.tags && featured.data.tags[0]) || 'blog';
 ---
 
-<MainLayout title="Home | DadWritesTech" description="Welcome to DadWritesTech - Precision in Documentation. Clarity in Complexity.">
-  <section class="flex flex-col items-center text-center py-20">
-    <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-500">
-      DadWritesTech
-    </h1>
-    <p class="text-xl md:text-2xl text-slate-600 dark:text-slate-400 max-w-2xl mb-10">
-      Precision in Documentation. Clarity in Complexity.
-      A space for technical writing, engineering insights, and strategic exploration.
-    </p>
+<MainLayout
+  title="Home | DadWritesTech"
+  description="DadWritesTech — a brutalist OS desktop of technical writing, AI experiments, dad-built tools, and gaming."
+>
+  <!-- hero strip -->
+  <header class="mx-auto mb-10 flex max-w-6xl flex-wrap items-start justify-between gap-6">
+    <div>
+      <h1 class="font-display text-5xl leading-[0.9] tracking-tight md:text-7xl">
+        DAD WRITES TECH<span class="text-alert">_</span>
+      </h1>
+      <div class="mt-4">
+        <Sticker>Technical writer · Tool builder · Professional bedtime negotiator</Sticker>
+      </div>
+    </div>
+    <Sticker color="bg-alert text-white" rotate="rotate-3" class="text-sm">EST. NAPTIME</Sticker>
+  </header>
 
-    <div class="flex flex-wrap justify-center gap-4">
-      <a href="/blog" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full font-semibold transition-all transform hover:scale-105 shadow-lg shadow-blue-600/20">
-        Read the Blog
+  <!-- the desktop -->
+  <div data-desktop class="relative mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr_1fr]">
+
+    <Window title="▣ LATEST_POST.md" chrome="bg-alert text-white" rotate="-rotate-[0.6deg]" class="lg:row-span-2">
+      <Sticker color="bg-tool text-ink" rotate="-rotate-1" class="mb-3">{featuredTag}</Sticker>
+      <h2 class="font-display text-2xl leading-tight md:text-3xl">
+        <a href={`/blog/${featured.slug}`} class="hover:underline">{featured.data.title}</a>
+      </h2>
+      <p class="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{featured.data.description}</p>
+      <p class="mt-2 font-mono text-xs text-slate-500 dark:text-slate-400">
+        {featured.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+      </p>
+      <a href={`/blog/${featured.slug}`} class="mt-5 inline-block bg-ink px-4 py-2 font-mono text-sm font-bold uppercase text-desk shadow-brutal-sm hover:bg-alert hover:text-white">
+        Read it →
       </a>
-      <a href="/tools" class="px-8 py-3 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 rounded-full font-semibold transition-all transform hover:scale-105">
-        Explore Tools
-      </a>
-    </div>
-  </section>
+    </Window>
 
-  <section class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
-    <div class="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50">
-      <div class="text-blue-600 text-3xl mb-4">✍️</div>
-      <h3 class="text-xl font-bold mb-2">Technical Writing</h3>
-      <p class="text-slate supposed-slate-600 dark:text-slate-400 text-sm">
-        Transforming complex technical architectures into user-centric, actionable documentation.
-      </p>
-    </div>
+    <Window title="▤ RECENT.log" rotate="rotate-[0.8deg]">
+      <ul class="space-y-2 font-mono text-xs">
+        {recent.map((p) => (
+          <li>
+            <a href={`/blog/${p.slug}`} class="block hover:bg-desk hover:text-ink dark:hover:bg-desk dark:hover:text-ink">
+              → {p.data.title}
+            </a>
+          </li>
+        ))}
+        <li class="pt-2">
+          <a href="/blog" class="font-bold underline">view all {posts.length} files →</a>
+        </li>
+      </ul>
+    </Window>
 
-    <div class="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50">
-      <div class="text-indigo-600 text-3xl mb-4">🛠️</div>
-      <h3 class="text-xl font-bold mb-2">Engineering Tools</h3>
-      <p class="text-slate-600 dark:text-slate-400 text-sm">
-        A collection of utilities and experiments built to solve real-world technical challenges.
-      </p>
-    </div>
+    <Window title="◈ TOOLS.EXE" chrome="bg-tool text-ink" rotate="-rotate-1">
+      <ul class="space-y-2 text-sm font-bold">
+        <li><a href="/loadout/" class="hover:text-alert">🧮 Loadout — VRAM Planner</a></li>
+        <li><a href="/tools" class="hover:text-alert">⏱ Contraction Timer</a></li>
+        <li><a href="/tools" class="hover:text-alert">🚗 Mileage Calculator</a></li>
+        <li><a href="/tools" class="hover:text-alert">Aa Text Formatter</a></li>
+      </ul>
+    </Window>
 
-    <div class="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50">
-      <div class="text-purple-600 text-3xl mb-4">🎮</div>
-      <h3 class="text-xl font-bold mb-2">Strategic Thinking</h3>
-      <p class="text-slate-600 dark:text-slate-400 text-sm">
-        Drawing parallels between strategic gaming and technical problem-solving.
+    <Terminal posts={terminalPosts} class="rotate-[0.5deg]" />
+
+    <Window title="▸ GAMING.SAV" chrome="bg-play text-ink" rotate="-rotate-[0.7deg]">
+      <p class="text-sm font-bold">
+        <a href="/blog/the-casual-gamers-dilemma-in-2024" class="hover:text-alert">The casual gamer's dilemma →</a>
       </p>
+      <p class="mt-2 text-sm font-bold">
+        <a href="/gaming" class="hover:text-alert">current loadout →</a>
+      </p>
+    </Window>
+
+    <div data-draggable class="rotate-2 border-[3px] border-ink bg-note p-4 text-sm text-ink shadow-brutal">
+      <p class="font-mono text-[10px] font-bold uppercase">STICKY_NOTE.txt</p>
+      <p class="mt-1 italic">"Dad, why is your website yelling?"<br />— my kid, probably</p>
     </div>
-  </section>
+  </div>
 </MainLayout>
