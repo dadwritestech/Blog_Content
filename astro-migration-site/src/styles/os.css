@@ -1,0 +1,22 @@
+/* Desktop background: loud yellow with halftone dots; charcoal in NIGHT SHIFT */
+.desktop-bg {
+  background-color: #ffde03;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.13) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+.dark .desktop-bg {
+  background-color: #1a1a1a;
+  background-image: radial-gradient(rgba(255, 222, 3, 0.07) 1.5px, transparent 1.5px);
+}
+
+/* Marquee ticker */
+@keyframes os-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: os-marquee 30s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
