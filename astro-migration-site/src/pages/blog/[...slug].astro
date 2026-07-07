@@ -1,60 +1,75 @@
 ---
-// Everything below must be inside the triple-dashes
 import { getCollection } from 'astro:content';
 import MainLayout from '../../layouts/MainLayout.astro';
 
 export async function getStaticPaths() {
-  const blogEntries = await getCollection('blog');
-  return blogEntries.map((entry) => ({
+  const entries = (await getCollection('blog')).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+  return entries.map((entry, i) => ({
     params: { slug: entry.slug },
-    props: { entry },
+    props: { entry, newer: entries[i - 1] ?? null, older: entries[i + 1] ?? null },
   }));
 }
 
-const { entry } = Astro.props;
+const { entry, newer, older } = Astro.props;
 const { Content } = await entry.render();
 const tags = entry.data.tags || [];
+const minutes = Math.max(1, Math.round(entry.body.split(/\s+/).length / 200));
 ---
+
 <MainLayout title={`${entry.data.title} | DadWritesTech`} description={entry.data.description}>
-  <article class="max-w-3xl mx-auto">
-    <header class="mb-8 pb-8 border-b border-slate-200 dark:border-slate-800">
-      <h1 class="text-3xl md:text-4xl font-bold mb-4 text-slate-900 dark:text-slate-100">{entry.data.title}</h1>
-      <div class="flex flex-wrap items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
-        <time datetime={entry.data.pubDate.toISOString()}>
-          {entry.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-        </time>
-        {entry.data.updatedDate && (
-          <span class="text-slate-400">Updated: {entry.data.updatedDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
-        )}
-        <span>By {entry.data.authors?.[0] || 'DadWritesTech'}</span>
-      </div>
-      {tags.length > 0 && (
-        <div class="flex flex-wrap gap-2 mt-4">
-          {tags.map(tag => (
-            <span class="px-2 py-1 text-xs rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">#{tag}</span>
-          ))}
-        </div>
-      )}
+  <article aria-label={entry.data.title} class="mx-auto max-w-3xl border-[3px] border-ink bg-paper text-ink shadow-brutal dark:bg-night-panel dark:text-slate-100">
+    <header class="flex select-none items-center justify-between gap-2 border-b-[3px] border-ink bg-ink px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wide text-desk">
+      <span class="truncate">▣ {entry.slug}.md — READING</span>
+      <span class="flex shrink-0 items-center gap-2">
+        <span aria-hidden="true">▁ ▣</span>
+        <a href="/blog" aria-label="Close and return to blog index" class="font-bold hover:text-alert focus-visible:outline focus-visible:outline-2 focus-visible:outline-alert">✕</a>
+      </span>
     </header>
-    <style is:global>
-      [data-callout-type] {
-        padding: 1rem 1.25rem; margin: 1.25rem 0; border-radius: 0.5rem; border-left: 4px solid;
-      }
-      [data-callout-title] { font-weight: 700; margin-bottom: 0.25rem; text-transform: capitalize; }
-      [data-callout-body] { margin: 0; }
-      [data-callout-type="info"] { background-color: #eff6ff; color: #1e3a8a; border-color: #3b82f6; }
-      [data-callout-type="warning"] { background-color: #fffbeb; color: #78350f; border-color: #f59e0b; }
-      [data-callout-type="note"] { background-color: #f8fafc; color: #1e293b; border-color: #94a3b8; }
-      [data-callout-type="success"] { background-color: #f0fdf4; color: #166534; border-color: #22c55e; }
-      [data-callout-type="danger"] { background-color: #fef2f2; color: #7f1d1d; border-color: #ef4444; }
-      :root.dark [data-callout-type] { background-color: rgba(148,163,184,0.12) !important; color: #cbd5e1 !important; }
-      :root.dark [data-callout-type="info"] { background-color: rgba(59,130,246,0.15) !important; color: #93c5fd !important; border-color: #60a5fa !important; }
-      :root.dark [data-callout-type="warning"] { background-color: rgba(245,158,11,0.15) !important; color: #fcd34d !important; border-color: #fbbf24 !important; }
-      :root.dark [data-callout-type="success"] { background-color: rgba(34,197,94,0.15) !important; color: #86efac !important; border-color: #4ade80 !important; }
-      :root.dark [data-callout-type="danger"] { background-color: rgba(239,68,68,0.15) !important; color: #fca5a5 !important; border-color: #f87171 !important; }
-    </style>
-    <div class="prose prose-slate dark:prose-invert max-w-none">
-      <Content />
+
+    <div class="p-6 md:p-10">
+      <p class="font-mono text-xs text-slate-500 dark:text-slate-400">
+        ~/blog/{tags[0] || 'misc'} · {entry.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })} · {minutes} min read
+        {entry.data.updatedDate && (
+          <span> · updated {entry.data.updatedDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+        )}
+      </p>
+      <h1 class="mt-3 font-display text-3xl leading-tight md:text-4xl">{entry.data.title}</h1>
+      {tags.length > 0 && (
+        <p class="mt-3 flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <span class="border-2 border-ink bg-desk px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-ink">#{tag}</span>
+          ))}
+        </p>
+      )}
+
+      <style is:global>
+        [data-callout-type] {
+          padding: 1rem 1.25rem; margin: 1.25rem 0; border-radius: 0.5rem; border-left: 4px solid;
+        }
+        [data-callout-title] { font-weight: 700; margin-bottom: 0.25rem; text-transform: capitalize; }
+        [data-callout-body] { margin: 0; }
+        [data-callout-type="info"] { background-color: #eff6ff; color: #1e3a8a; border-color: #3b82f6; }
+        [data-callout-type="warning"] { background-color: #fffbeb; color: #78350f; border-color: #f59e0b; }
+        [data-callout-type="note"] { background-color: #f8fafc; color: #1e293b; border-color: #94a3b8; }
+        [data-callout-type="success"] { background-color: #f0fdf4; color: #166534; border-color: #22c55e; }
+        [data-callout-type="danger"] { background-color: #fef2f2; color: #7f1d1d; border-color: #ef4444; }
+        :root.dark [data-callout-type] { background-color: rgba(148,163,184,0.12) !important; color: #cbd5e1 !important; }
+        :root.dark [data-callout-type="info"] { background-color: rgba(59,130,246,0.15) !important; color: #93c5fd !important; border-color: #60a5fa !important; }
+        :root.dark [data-callout-type="warning"] { background-color: rgba(245,158,11,0.15) !important; color: #fcd34d !important; border-color: #fbbf24 !important; }
+        :root.dark [data-callout-type="success"] { background-color: rgba(34,197,94,0.15) !important; color: #86efac !important; border-color: #4ade80 !important; }
+        :root.dark [data-callout-type="danger"] { background-color: rgba(239,68,68,0.15) !important; color: #fca5a5 !important; border-color: #f87171 !important; }
+      </style>
+
+      <div class="prose prose-slate mt-8 max-w-none dark:prose-invert prose-pre:border-2 prose-pre:border-ink prose-pre:bg-ink prose-pre:text-term prose-code:before:content-none prose-code:after:content-none">
+        <Content />
+      </div>
     </div>
+
+    <footer class="flex items-center justify-between gap-4 border-t-[3px] border-ink px-6 py-3 font-mono text-xs font-bold">
+      {older ? <a href={`/blog/${older.slug}`} class="truncate hover:text-alert">← {older.slug}.md</a> : <span />}
+      {newer ? <a href={`/blog/${newer.slug}`} class="truncate hover:text-alert">{newer.slug}.md →</a> : <span />}
+    </footer>
   </article>
 </MainLayout>
