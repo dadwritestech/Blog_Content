@@ -52,14 +52,23 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && startMenu && !startMenu.hidden) { setMenu(false); startBtn?.focus(); }
 });
 document.addEventListener('click', (e) => {
-  if (startMenu && !startMenu.hidden && !startMenu.contains(e.target) && e.target !== startBtn) setMenu(false);
+  if (startMenu && !startMenu.hidden && !startMenu.contains(e.target) && !startBtn.contains(e.target)) setMenu(false);
 });
 document.getElementById('shutdown-button')?.addEventListener('click', () => {
   setMenu(false);
   osToast('nice try. dads never sleep.');
 });
 document.getElementById('restore-windows')?.addEventListener('click', () => {
-  document.querySelectorAll('[data-window][hidden]').forEach((w) => { w.hidden = false; });
+  document.querySelectorAll('[data-window][hidden]').forEach((w) => {
+    w.hidden = false;
+    w.style.position = '';
+    w.style.left = '';
+    w.style.top = '';
+    w.style.width = '';
+    w.style.margin = '';
+    w.style.zIndex = '';
+  });
+  document.querySelector('[data-desktop]')?.style.removeProperty('height');
   setMenu(false);
 });
 
@@ -100,6 +109,26 @@ document.addEventListener('click', (e) => {
     frozen = true;
   }
 
+  function unfreeze() {
+    if (!frozen) return;
+    desktop.style.height = '';
+    desktop.querySelectorAll('[data-window], [data-draggable]').forEach((el) => {
+      el.style.position = '';
+      el.style.left = '';
+      el.style.top = '';
+      el.style.width = '';
+      el.style.margin = '';
+      el.style.zIndex = '';
+    });
+    frozen = false;
+  }
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(unfreeze, 200);
+  });
+
   desktop.querySelectorAll('[data-window-titlebar]').forEach((bar) => {
     bar.style.cursor = 'grab';
     bar.addEventListener('pointerdown', (e) => {
@@ -107,6 +136,7 @@ document.addEventListener('click', (e) => {
       const win = bar.closest('[data-window]');
       if (!win) return;
       freeze();
+      bar.setPointerCapture?.(e.pointerId);
       win.style.zIndex = String(++z);
       const startX = e.clientX;
       const startY = e.clientY;
@@ -119,9 +149,11 @@ document.addEventListener('click', (e) => {
       const up = () => {
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
       };
       window.addEventListener('pointermove', move);
       window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
       e.preventDefault();
     });
   });
