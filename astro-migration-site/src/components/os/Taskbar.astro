@@ -1,0 +1,36 @@
+---
+const links = [
+  { href: '/blog', name: 'BLOG', ext: '.d' },
+  { href: '/tools', name: 'TOOLS', ext: '.EXE' },
+  { href: '/gaming', name: 'GAMING', ext: '.SAV' },
+  { href: '/projects', name: 'PROJECTS', ext: '.d' },
+  { href: '/about', name: 'ABOUT', ext: '.TXT' },
+  { href: '/contact', name: 'CONTACT', ext: '.EML' },
+];
+const path = Astro.url.pathname;
+---
+<nav aria-label="Primary" class="fixed inset-x-0 bottom-0 z-50 border-t-[3px] border-ink bg-desk dark:bg-night-panel">
+  <div class="flex items-center justify-between gap-2 px-3 py-1.5 font-mono text-xs font-bold text-ink dark:text-slate-100">
+    <div class="flex items-center gap-1 overflow-x-auto sm:gap-2">
+      <button
+        type="button"
+        id="start-button"
+        aria-expanded="false"
+        aria-controls="start-menu"
+        class="shrink-0 bg-ink px-3 py-1 text-desk hover:bg-alert hover:text-white"
+      >⊞ START</button>
+      {links.map((l) => (
+        <a
+          href={l.href}
+          class={`whitespace-nowrap px-2 py-1 hover:bg-ink hover:text-desk ${path.startsWith(l.href) ? 'bg-ink text-desk' : ''}`}
+        >{l.name}<span class="hidden md:inline">{l.ext}</span></a>
+      ))}
+    </div>
+    <div class="flex shrink-0 items-center gap-3">
+      <button type="button" id="theme-toggle" aria-label="Toggle dark mode" class="border-2 border-ink bg-white px-2 py-0.5 text-ink hover:bg-alert hover:text-white dark:bg-ink dark:text-desk">
+        <span class="hidden dark:inline">☀ DAY SHIFT</span><span class="dark:hidden">☾ NIGHT SHIFT</span>
+      </button>
+      <span id="taskbar-clock" class="hidden sm:inline">--:--</span>
+    </div>
+  </div>
+</nav>

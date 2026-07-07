@@ -1,0 +1,23 @@
+---
+const entries = [
+  { href: '/', label: '🏠 HOME (desktop)' },
+  { href: '/blog', label: '📄 BLOG.d' },
+  { href: '/tools', label: '◈ TOOLS.EXE' },
+  { href: '/gaming', label: '▸ GAMING.SAV' },
+  { href: '/projects', label: '🗂 PROJECTS.d' },
+  { href: '/about', label: '👤 ABOUT.TXT' },
+  { href: '/contact', label: '✉ CONTACT.EML' },
+  { href: '/rss', label: '📡 RSS.FEED' },
+];
+---
+<div id="start-menu" hidden class="fixed bottom-12 left-3 z-50 w-72 border-[3px] border-ink bg-white font-mono text-sm text-ink shadow-brutal dark:bg-night-panel dark:text-slate-100">
+  <div class="border-b-[3px] border-ink bg-alert px-3 py-1.5 text-xs font-bold uppercase text-white">DadWritesTech v5.0</div>
+  <ul class="p-2">
+    {entries.map((e) => (
+      <li><a href={e.href} class="block px-2 py-1.5 hover:bg-desk hover:text-ink">{e.label}</a></li>
+    ))}
+    <li class="my-1 border-t-2 border-ink"></li>
+    <li><button type="button" id="restore-windows" class="block w-full px-2 py-1.5 text-left hover:bg-desk hover:text-ink">↺ restore closed windows</button></li>
+    <li><button type="button" id="shutdown-button" class="block w-full px-2 py-1.5 text-left hover:bg-desk hover:text-ink">⏻ shutdown.exe</button></li>
+  </ul>
+</div>
