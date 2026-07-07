@@ -1,0 +1,13 @@
+---
+interface Props {
+  items: string[];
+}
+const { items } = Astro.props;
+const line = items.map((i) => `★ ${i}`).join('   ');
+---
+<div class="overflow-hidden whitespace-nowrap border-t-[3px] border-ink bg-ink py-1.5 font-mono text-xs font-bold uppercase text-desk" aria-hidden="true">
+  <div class="marquee-track inline-block">
+    <span class="px-6">{line}</span>
+    <span class="px-6">{line}</span>
+  </div>
+</div>

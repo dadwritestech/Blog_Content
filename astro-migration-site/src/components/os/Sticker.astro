@@ -1,0 +1,11 @@
+---
+interface Props {
+  color?: string;   // tailwind bg/text classes
+  rotate?: string;  // tailwind rotate class
+  class?: string;
+}
+const { color = 'bg-ink text-desk', rotate = '-rotate-1', class: extra = '' } = Astro.props;
+---
+<span class={`inline-block border-2 border-ink px-3 py-1 font-mono text-xs font-bold uppercase tracking-wide shadow-brutal-sm ${color} ${rotate} ${extra}`}>
+  <slot />
+</span>
