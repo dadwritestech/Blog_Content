@@ -19,7 +19,7 @@
     "@fontsource/ibm-plex-mono": "^5.2.7",
     "@r4ai/remark-callout": "^0.6.2",
     "@tailwindcss/typography": "^0.5.19",
-    "astro": "^4.0.0",
+    "astro": "^7.4.7",
     "jest": "^30.3.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
